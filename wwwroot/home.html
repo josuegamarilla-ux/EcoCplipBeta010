@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Eco Clips Pro - Inicio</title>
+<link rel="stylesheet" href="css/app.css">
+<style>
+  :root {
+    --bg-main: #0a0a0c;
+    --bg-panel: #141417;
+    --bg-hover: #1e1e24;
+    --accent: #a855f7;
+    --text-main: #ffffff;
+    --text-dim: #8e8e93;
+    --border: #2a2a32;
+  }
+
+  html, body {
+    background: transparent !important;
+    height: 100vh;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    color: var(--text-main);
+    user-select: none; 
+    -webkit-user-drag: none;
+  }
+
+  .app-window {
+    width: 100vw; height: 100vh;
+    background: var(--bg-main);
+    display: flex; flex-direction: column;
+    overflow: hidden; position: relative;
+    box-sizing: border-box;
+  }
+
+  .title-bar {
+    height: 45px;
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    padding: 0 12px;
+    gap: 4px;
+    position: absolute; top: 0; right: 0; left: 0; z-index: 100;
+    -webkit-app-region: drag;
+  }
+  
+  .win-btn {
+    -webkit-app-region: no-drag;
+    width: 32px; height: 32px;
+    border-radius: 50%; border: none;
+    background: transparent; color: var(--text-dim); cursor: pointer;
+    display: grid; place-items: center;
+    transition: background 0.15s, color 0.15s;
+  }
+  .win-btn:hover { background: rgba(255,255,255,0.08); color: var(--text-main); }
+  .win-btn.close:hover { background: #ff4757; color: #fff; }
+
+  button, .create-card, .quick button, .proj, .home-nav button {
+    -webkit-app-region: no-drag !important;
+  }
+
+  #appLoader {
+    position: absolute; inset: 0;
+    background: var(--bg-main); z-index: 9999;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    border-radius: 15px;
+    transition: opacity 0.4s ease;
+  }
+  #appLoader.hide { opacity: 0; pointer-events: none; }
+  .spinner {
+    width: 40px; height: 40px;
+    border: 3px solid rgba(255,255,255,0.1);
+    border-top-color: var(--accent); border-radius: 50%;
+    animation: spin 0.8s linear infinite; margin-bottom: 16px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .loader-text { color: var(--text-dim); font-size: 14px; font-weight: 500; animation: pulse 1.5s ease infinite; }
+  @keyframes pulse { 0%, 100% { opacity: 0.6; } 50% { opacity: 1; } }
+
+  .home { display: flex; height: 100%; width: 100%; }
+
+  .home-side {
+    width: 240px; background: var(--bg-panel);
+    border-right: 1px solid var(--border);
+    display: flex; flex-direction: column;
+    padding: 20px 16px;
+  }
+  
+  .logo { display: flex; align-items: center; gap: 12px; margin-top: 25px; margin-bottom: 30px; font-size: 18px; font-weight: 700; }
+  .logo img { width: 36px; height: 36px; border-radius: 10px; object-fit: cover; }
+  .logo { white-space: nowrap; gap: 8px; font-size: 16px; }
+  .proj .pth { border: 0; border-radius: 0; }
+  .proj .pname { margin-top: 0; }
+  .beta-badge {
+    background: linear-gradient(135deg, #a855f7, #ec4899);
+    color: #fff; font-size: 10px; font-weight: 800;
+    padding: 2px 6px; border-radius: 4px;
+    letter-spacing: 0.5px; text-transform: uppercase;
+    margin-left: -4px; margin-top: -12px;
+  }
+  
+  .home-nav { display: flex; flex-direction: column; gap: 6px; }
+  .home-nav button {
+    display: flex; align-items: center; gap: 12px; padding: 12px 16px;
+    border-radius: 10px; border: none; background: transparent;
+    color: var(--text-dim); font-size: 14px; font-weight: 500; cursor: pointer;
+    transition: all 0.2s;
+  }
+  .home-nav button:hover { background: var(--bg-hover); color: var(--text-main); }
+  .home-nav button.on { background: rgba(168, 85, 247, 0.1); color: var(--accent); }
+
+  .home-main {
+    flex: 1; min-width: 0; overflow-y: auto; margin-top: 45px; padding: 10px 40px 40px 40px;
+  }
+  .home-main::-webkit-scrollbar { width: 8px; }
+  .home-main::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+  h1 { font-size: 28px; margin: 0 0 20px 0; font-weight: 700; }
+  h2 { font-size: 20px; margin: 30px 0 16px 0; font-weight: 600; display: flex; align-items: center; gap: 10px; }
+
+  .hero { display: grid; grid-template-columns: 1fr 2fr; gap: 20px; margin-bottom: 20px; }
+  .create-card {
+    background: linear-gradient(135deg, #2e0b3d, #4b0a63);
+    border: 1px solid rgba(168, 85, 247, 0.3);
+    border-radius: 16px; padding: 24px; display: flex; flex-direction: column;
+    align-items: flex-start; justify-content: center; cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s; text-align: left;
+  }
+  .create-card:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(168, 85, 247, 0.15); }
+  .create-card .plus { width: 48px; height: 48px; background: rgba(168, 85, 247, 0.2); border-radius: 12px; display: grid; place-items: center; margin-bottom: 16px; color: var(--accent); }
+  .create-card b { font-size: 18px; margin-bottom: 6px; }
+  .create-card span { color: var(--text-dim); font-size: 13px; }
+
+  .quick { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .quick button {
+    background: var(--bg-panel); border: 1px solid var(--border);
+    border-radius: 14px; padding: 16px; display: flex; flex-direction: column;
+    align-items: flex-start; gap: 10px; cursor: pointer; transition: background 0.2s; text-align: left; color: var(--text-main);
+  }
+  .quick button:hover { background: var(--bg-hover); }
+  .quick button svg { color: var(--accent); width: 24px; height: 24px; }
+  .quick button span { font-size: 14px; font-weight: 600; }
+  .quick button small { color: var(--text-dim); font-size: 11px; }
+
+  .proj-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 20px; }
+  .proj { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; cursor: pointer; transition: transform 0.2s, border-color 0.2s; position: relative; }
+  .proj:hover { transform: translateY(-2px); border-color: var(--accent); }
+  .proj .pth { aspect-ratio: 16/10; background: #000 center/cover; position: relative; }
+  .proj .pdur { position: absolute; right: 8px; bottom: 8px; background: rgba(0,0,0,0.7); padding: 2px 8px; border-radius: 6px; font-size: 11px; font-weight: 600; }
+  .proj .pmore { position: absolute; top: 8px; right: 8px; background: rgba(0,0,0,0.5); border-radius: 6px; opacity: 0; transition: opacity 0.2s; }
+  .proj:hover .pmore { opacity: 1; }
+  .proj .pname { padding: 12px 14px 4px 14px; font-weight: 600; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .proj .pmeta { padding: 0 14px 12px 14px; color: var(--text-dim); font-size: 12px; }
+  .empty-home { background: var(--bg-panel); border: 1px dashed var(--border); border-radius: 14px; padding: 40px; text-align: center; color: var(--text-dim); }
+
+  /* ESTILOS DE LA PESTAÑA BETA */
+  .beta-container {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 30px;
+    max-width: 800px;
+  }
+  .beta-header { margin-bottom: 30px; }
+  .beta-header h2 { margin: 0 0 10px 0; font-size: 24px; color: var(--accent); }
+  .beta-header p { color: var(--text-dim); font-size: 14px; margin: 0; }
+  
+  .release-notes { margin-bottom: 30px; }
+  .release-notes h3 { font-size: 16px; margin-bottom: 12px; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
+  .release-notes ul { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 12px; }
+  .release-notes li { display: flex; align-items: flex-start; gap: 12px; font-size: 14px; color: var(--text-main); line-height: 1.5; }
+  .release-notes li svg.i { color: var(--accent); width: 20px; height: 20px; margin-top: 2px; flex: none; }
+
+  /* MENÚS Y MODALES */
+  .menu-pop {
+    position: fixed; z-index: 99999; background: #2a2a2f;
+    border: 1px solid #38383e; border-radius: 10px; padding: 5px;
+    min-width: 160px; box-shadow: 0 12px 32px rgba(0,0,0,0.6);
+  }
+  .menu-pop button {
+    display: flex; justify-content: space-between; align-items: center;
+    width: 100%; padding: 8px 12px; border-radius: 6px;
+    font-size: 13px; text-align: left; color: #fff; background: transparent; border: none; cursor: pointer;
+  }
+  .menu-pop button:hover { background: var(--accent); color: #fff; }
+  .menu-pop hr { border: 0; border-top: 1px solid #3a3a40; margin: 4px 6px; }
+
+  .eco-modal-backdrop {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.6);
+    z-index: 100000; display: flex; align-items: center; justify-content: center;
+    opacity: 0; pointer-events: none; transition: opacity 0.2s;
+  }
+  .eco-modal-backdrop.show { opacity: 1; pointer-events: auto; }
+  .eco-modal {
+    background: #1e1e24; border: 1px solid var(--border);
+    border-radius: 16px; width: 380px; max-width: 90vw;
+    padding: 24px; box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+    transform: translateY(20px); transition: transform 0.2s;
+    position: relative;
+  }
+  .eco-modal-backdrop.show .eco-modal { transform: translateY(0); }
+  .eco-modal h3 { font-size: 18px; margin-bottom: 16px; font-weight: 600; color: #fff; }
+  .eco-modal input {
+    width: 100%; padding: 12px 14px;
+    background: #141417; border: 1px solid var(--border); border-radius: 8px;
+    color: #fff; font-size: 14px; margin-bottom: 20px; outline: none;
+    box-sizing: border-box;
+  }
+  .eco-modal input:focus { border-color: var(--accent); }
+  .eco-modal-actions { display: flex; justify-content: flex-end; gap: 10px; }
+  .eco-modal-actions button {
+    padding: 10px 18px; border-radius: 8px; font-size: 14px; font-weight: 500; cursor: pointer; border: none;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .eco-btn-cancel { background: transparent; color: var(--text-dim); }
+  .eco-btn-cancel:hover { color: #fff; }
+  .eco-btn-confirm { background: var(--accent); color: #fff; }
+  .eco-btn-confirm:hover { background: #c084fc; }
+  .eco-btn-confirm.danger { background: #ff4757; }
+  .eco-btn-confirm.danger:hover { background: #ff6b81; }
+  .eco-btn-confirm:disabled { opacity: 0.6; cursor: not-allowed; }
+
+  .btn-spinner {
+    display: none; width: 16px; height: 16px;
+    border: 2px solid rgba(255,255,255,0.3);
+    border-top-color: #fff; border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+  .is-loading .btn-spinner { display: inline-block; }
+
+  .toast {
+    position: fixed; left: 50%; bottom: 30px;
+    transform: translateX(-50%) translateY(20px);
+    background: #2f2f35; color: #fff;
+    padding: 10px 16px; border-radius: 8px;
+    opacity: 0; transition: 0.2s; pointer-events: none;
+    z-index: 200000; box-shadow: 0 6px 20px rgba(0,0,0,0.4);
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+<style>html, body { background: #0a0a0c !important; margin: 0; overflow: hidden; }</style>
+</head>
+<body>
+
+<div id="appLoader">
+  <div class="spinner"></div>
+  <div class="loader-text">Cargando Eco Clips Pro...</div>
+</div>
+
+<div class="app-window">
+  <div class="title-bar">
+    <button class="win-btn" id="btnMin" title="Minimizar"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/></svg></button>
+    <button class="win-btn" id="btnMax" title="Maximizar"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/></svg></button>
+    <button class="win-btn close" id="btnClose" title="Cerrar"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+  </div>
+
+  <div id="home" class="home">
+    <aside class="home-side">
+      <div class="logo">
+        <img src="icons/icon-512.png" alt="Logo" onerror="this.src='icons/icon-192.png'">
+        <div>Eco Clips Pro</div>
+        <span class="beta-badge">Beta</span>
+      </div>
+      <nav class="home-nav" id="homeNav">
+        <button class="on" data-hnav="home"><span data-icon="home"></span>Inicio</button>
+        <button data-hnav="templates"><span data-icon="template"></span>Plantillas</button>
+        <button data-hnav="beta"><span data-icon="effects"></span>Beta</button>
+      </nav>
+    </aside>
+    <main class="home-main" id="homeMain"></main>
+  </div>
+</div>
+
+<div class="menu-pop" id="menuPop" hidden></div>
+<div class="toast" id="toast"></div>
+
+<!-- MODAL RENOMBRAR -->
+<div class="eco-modal-backdrop" id="modalRename">
+  <div class="eco-modal">
+    <h3>Renombrar proyecto</h3>
+    <input type="text" id="renameInput" placeholder="Nuevo nombre...">
+    <div class="eco-modal-actions">
+      <button class="eco-btn-cancel" onclick="document.getElementById('modalRename').classList.remove('show')">Cancelar</button>
+      <button class="eco-btn-confirm" id="renameConfirm">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL ELIMINAR -->
+<div class="eco-modal-backdrop" id="modalDelete">
+  <div class="eco-modal">
+    <h3>¿Eliminar proyecto?</h3>
+    <p style="color:var(--text-dim); font-size:14px; margin-bottom:20px;">Esta acción no se puede deshacer.</p>
+    <div class="eco-modal-actions">
+      <button class="eco-btn-cancel" id="deleteCancel" onclick="document.getElementById('modalDelete').classList.remove('show')">Cancelar</button>
+      <button class="eco-btn-confirm danger" id="deleteConfirm">
+        <span class="btn-spinner"></span>
+        <span class="btn-text">Eliminar</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<script src="js/util.js"></script>
+<script src="js/catalog.js"></script>
+<script src="js/state.js"></script>
+<script src="js/media.js"></script>
+<script src="js/projects.js"></script>
+
+<script>
+  document.getElementById('btnMin').onclick = () => window.chrome?.webview?.postMessage('minimize');
+  document.getElementById('btnMax').onclick = () => window.chrome?.webview?.postMessage('maximize');
+  document.getElementById('btnClose').onclick = () => window.chrome?.webview?.postMessage('close');
+
+  $$('.eco-modal-backdrop').forEach(m => m.addEventListener('pointerdown', e => { if (e.target === m) m.classList.remove('show'); }));
+
+  // Modal Renombrar
+  let currentRenameId = null;
+  window.openRenameModal = function(id, currentName) {
+    currentRenameId = id;
+    document.getElementById('renameInput').value = currentName;
+    document.getElementById('modalRename').classList.add('show');
+    setTimeout(() => document.getElementById('renameInput').focus(), 100);
+  };
+  document.getElementById('renameConfirm').onclick = async () => {
+    const newName = document.getElementById('renameInput').value.trim();
+    if (newName && currentRenameId) {
+      const rec = await IDB.get('projects', currentRenameId);
+      if (rec) {
+        rec.name = newName;
+        await IDB.put('projects', rec);
+        renderHome();
+      }
+    }
+    document.getElementById('modalRename').classList.remove('show');
+    currentRenameId = null;
+  };
+  document.getElementById('renameInput').addEventListener('keypress', (e) => {
+    if (e.key === 'Enter') document.getElementById('renameConfirm').click();
+  });
+
+  // Modal Eliminar
+  let currentDeleteId = null;
+  window.openDeleteModal = function(id) {
+    currentDeleteId = id;
+    const btn = document.getElementById('deleteConfirm');
+    btn.classList.remove('is-loading');
+    btn.disabled = false;
+    btn.querySelector('.btn-text').textContent = 'Eliminar';
+    document.getElementById('deleteCancel').disabled = false;
+    document.getElementById('modalDelete').classList.add('show');
+  };
+  document.getElementById('deleteConfirm').onclick = async function() {
+    if (!currentDeleteId) return;
+    this.classList.add('is-loading');
+    this.disabled = true;
+    this.querySelector('.btn-text').textContent = 'Eliminando...';
+    document.getElementById('deleteCancel').disabled = true;
+    try {
+      await deleteProject(currentDeleteId);
+    } catch (err) {
+      console.error(err);
+    } finally {
+      document.getElementById('modalDelete').classList.remove('show');
+      currentDeleteId = null;
+    }
+  };
+</script>
+<script>
+    document.addEventListener('DOMContentLoaded', async () => {
+    fillIcons();
+    if (typeof initHome === 'function') initHome();
+    if (typeof renderHome === 'function') await renderHome();
+    
+    setTimeout(() => {
+      const loader = document.getElementById('appLoader');
+      if (loader) {
+        loader.classList.add('hide');
+        setTimeout(() => loader.remove(), 400);
+      }
+      // AVISAR A C# QUE YA CARGÓ
+      if (window.chrome && window.chrome.webview) {
+        window.chrome.webview.postMessage('ready');
+      }
+    }, 0);
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0a0c">
+<title>Eco Clips Pro — Editor</title>
+<!-- El icono de la ventana -->
+<link rel="icon" href="icons/icon-512.png" type="image/png">
+<link rel="stylesheet" href="css/app.css">
+<style>
+  /* Forzar el tema oscuro morado para el editor */
+  :root {
+    --bg: #0a0a0c;
+    --panel: #141417;
+    --panel2: #1e1e24;
+    --panel3: #2a2a32;
+    --accent: #a855f7;
+    --accent2: #c084fc;
+    --accentInk: #ffffff;
+    --gold1: #a855f7; 
+    --gold2: #7e22ce;
+  }
+  html, body {
+    background: var(--bg) !important; 
+    margin: 0; 
+    overflow: hidden;
+  }
+  .logo-mark {
+    background: linear-gradient(135deg, #a855f7, #7e22ce) !important;
+    color: #fff !important;
+  }
+  
+</style>
+<style>html, body { background: #0a0a0c !important; margin: 0; overflow: hidden; }</style>
+</head>
+<body>
+
+<!-- =================== EDITOR =================== -->
+<div id="editor" class="editor" style="height: 100vh;">
+  <header class="topbar">
+    <div class="tb-left">
+      <button class="icon-btn m-only" id="mBack" title="Inicio" data-icon="chevL"></button>
+      <button class="menu-btn d-only" id="menuBtn">
+        <!-- Aquí va el icono del logo en la barra superior -->
+        <img src="icons/icon-512.png" style="width: 20px; height: 20px; border-radius: 4px; object-fit: cover;" alt="Logo">
+        Menú<span data-icon="chev"></span>
+      </button>
+      <span class="save-state d-only" id="saveState">Guardado automático</span>
+    </div>
+    <div class="tb-mid"><input class="proj-name" id="projName" aria-label="Nombre del proyecto"></div>
+    <div class="tb-right">
+      <button class="icon-btn d-only" id="btnKeys" title="Atajos de teclado" data-icon="keys"></button>
+      <!-- Botón PRO eliminado -->
+      <button class="res-chip m-only" id="mRes">1080P</button>
+      <button class="btn primary" id="btnExport"><span data-icon="download"></span><span>Exportar</span></button>
+    </div>
+  </header>
+
+  <div class="workspace">
+    <section class="res-panel sheet" id="resPanel" data-panel="res">
+      <div class="sheet-grip m-only"></div>
+      <div class="res-tabs-wrap">
+        <button class="res-nav prev" id="resTabsPrev" title="Anterior" data-icon="chevL"></button>
+        <nav class="res-tabs" id="resTabs"></nav>
+        <button class="res-nav next" id="resTabsNext" title="Siguiente" data-icon="chevR"></button>
+      </div>
+      <div class="res-body">
+        <nav class="res-sub" id="resSub"></nav>
+        <div class="res-content" id="resContent"></div>
+      </div>
+    </section>
+
+    <main class="player" data-panel="player">
+      <div class="panel-head d-only"><span>Reproductor</span><span id="resLbl" class="muted"></span></div>
+      <div class="stage" id="stage">
+        <canvas id="cv" width="1280" height="720"></canvas>
+        <div class="empty-msg" id="emptyMsg" hidden><span data-icon="plus"></span>Toca aquí para añadir videos o fotos</div>
+      </div>
+      <div class="pctrl">
+        <div class="tc"><b id="tCur">00:00:00:00</b><span class="d-only"> / <span id="tTot">00:00:00:00</span></span></div>
+        <div class="pc-mid">
+          <button class="icon-btn m-only" id="mUndo" data-icon="undo" title="Deshacer"></button>
+          <button class="play" id="btnPlay" title="Reproducir (Espacio)"></button>
+          <button class="icon-btn m-only" id="mRedo" data-icon="redo" title="Rehacer"></button>
+        </div>
+        <div class="pc-right">
+          <button class="icon-btn d-only" id="btnShot" title="Exportar fotograma (PNG)" data-icon="camera"></button>
+          <select class="sel-mini d-only" id="ratioSel" title="Relación de aspecto"></select>
+          <button class="icon-btn" id="btnFull" title="Pantalla completa" data-icon="full"></button>
+        </div>
+      </div>
+    </main>
+
+    <aside class="props sheet" id="props" data-panel="props"></aside>
+  </div>
+
+  <div class="resizer d-only" id="resizer" title="Arrastra para cambiar el tamaño"></div>
+
+  <section class="timeline" id="timeline">
+    <div class="tl-tools d-only" id="tlTools"></div>
+    <div class="tl-grid" id="tlGrid">
+      <div class="tl-corner"></div>
+      <div class="tl-ruler-wrap" id="rulerWrap"><canvas id="ruler"></canvas><div class="ph-knob d-only" id="phKnob"></div></div>
+      <div class="tl-heads" id="tlHeads"><div id="tlHeadsInner"></div></div>
+      <div class="tl-scroll" id="tlScroll">
+        <div class="tl-inner" id="tlInner">
+          <div id="tlRows"></div>
+          <div class="snapline" id="snapline"></div>
+          <div class="playhead d-only" id="playhead"></div>
+        </div>
+      </div>
+      <div class="center-ph m-only"></div>
+    </div>
+  </section>
+
+  <nav class="mbar m-only" id="mbar"></nav>
+  <div class="sheet-backdrop" id="sheetBackdrop"></div>
+</div>
+
+<!-- MODALES -->
+<div class="modal" id="exportModal" hidden><div class="dialog wide" id="exportBody"></div></div>
+<div class="modal" id="plansModal" hidden><div class="dialog wide" id="plansBody"></div></div>
+<div class="modal" id="keysModal" hidden>
+  <div class="dialog">
+    <h2>Atajos de teclado</h2>
+    <div class="shortcuts" id="keysList"></div>
+    <div class="actions"><button class="btn" data-close>Cerrar</button></div>
+  </div>
+</div>
+<div class="menu-pop" id="menuPop" hidden></div>
+<div class="ctx" id="ctxMenu" hidden></div>
+<div class="toast" id="toast"></div>
+
+<!-- ENTRADAS DE ARCHIVOS -->
+<input type="file" id="fileIn" multiple accept="video/*,image/*,audio/*" hidden>
+<input type="file" id="srtIn" accept=".srt,text/plain" hidden>
+<input type="file" id="replaceIn" accept="video/*,image/*" hidden>
+<input type="file" id="avIn" accept="video/*,audio/*" multiple hidden>
+<input type="file" id="inPhoto" accept="image/*" capture="environment" hidden>
+<input type="file" id="inVideo" accept="video/*" capture="environment" hidden>
+<input type="file" id="inGallery" accept="image/*,video/*" multiple hidden>
+<input type="file" id="inFiles" multiple hidden>
+<input type="file" id="inAudio" accept="audio/*" multiple hidden>
+<div class="modal imp-modal" id="importSheet" hidden><div class="dialog" id="importBody"></div></div>
+
+<script src="js/util.js"></script>
+<script src="js/catalog.js"></script>
+<script src="js/state.js"></script>
+<script src="js/media.js"></script>
+<script src="js/render.js"></script>
+<script src="js/timeline.js"></script>
+<script src="js/cloud.js"></script>
+<script src="js/panels.js"></script>
+<script src="js/ai.js"></script>
+<script src="js/export.js"></script>
+<script src="js/projects.js"></script>
+<script src="js/app.js"></script>
+<script src="js/editor-boot.js"></script>
+<script>
+  // Avisar a C# que ya cargó (esperando medio segundo para que se pinten las líneas de tiempo)
+  setTimeout(() => {
+    if (window.chrome && window.chrome.webview) {
+      window.chrome.webview.postMessage('ready');
+    }
+  }, 500);
+</script>
+</body>
+</html>
